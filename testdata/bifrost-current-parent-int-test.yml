@@ -1,0 +1,11 @@
+strategy: atomic
+paths:
+  releases_root: /srv/releases
+  shared_root: /srv/shared
+  current: /var/www/app/current
+settings:
+  releases_to_keep: 5
+environments:
+  test:
+    applications:
+      app: {}

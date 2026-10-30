@@ -61,7 +61,7 @@ func newDeployCmd(version string) *cobra.Command {
 				return runClientDeploy(cmd, version, merged, cfg, env, app, artifact, releaseName, agentBinary, init_)
 			}
 
-			if err := ensureRoots(merged.ReleasesRoot, merged.SharedRoot, init_); err != nil {
+			if err := ensureRoots(merged, init_); err != nil {
 				return err
 			}
 
@@ -98,7 +98,7 @@ func newDeployCmd(version string) *cobra.Command {
 	f.StringVar(&artifact, "artifact", "", "path to artifact file (.tar.gz, .zip)")
 	f.StringVar(&releaseName, "release-name", "", "override auto-generated release name")
 	f.StringVar(&agentBinary, "agent-binary", "", "path to a prebuilt agent binary (skips download in client mode)")
-	f.BoolVar(&init_, "init", false, "create releases_root and shared_root if missing")
+	f.BoolVar(&init_, "init", false, "create releases_root, shared_root, and the current symlink's parent if missing")
 	f.BoolVar(&interactive, "interactive", false, "pause for confirmation after each deploy step")
 
 	return cmd
@@ -162,8 +162,8 @@ func deployDryRun(cmd *cobra.Command, merged *config.MergedConfig, artifact, rel
 	return nil
 }
 
-func ensureRoots(releasesRoot, sharedRoot string, create bool) error {
-	for _, dir := range []string{releasesRoot, sharedRoot} {
+func ensureRoots(merged *config.MergedConfig, create bool) error {
+	for _, dir := range []string{merged.ReleasesRoot, merged.SharedRoot, filepath.Dir(merged.CurrentLink())} {
 		if _, err := os.Stat(dir); os.IsNotExist(err) {
 			if !create {
 				return &ExitError{Code: Runtime, Message: fmt.Sprintf("directory does not exist: %s (use --init to create)", dir)}

@@ -3,6 +3,7 @@ package release
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 
@@ -15,7 +16,7 @@ func newInitCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "init",
-		Short: "Create releases_root and shared_root for a deployment target",
+		Short: "Create releases_root, shared_root, and the current symlink's parent for a deployment target",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if env == "" {
 				return fmt.Errorf("--env (or --environment) is required")
@@ -36,7 +37,7 @@ func newInitCmd() *cobra.Command {
 				return &cmderr.ExitError{Code: cmderr.Config, Message: errs.Error()}
 			}
 
-			return ensureRoots(merged.ReleasesRoot, merged.SharedRoot)
+			return ensureRoots(merged)
 		},
 	}
 
@@ -49,8 +50,8 @@ func newInitCmd() *cobra.Command {
 	return cmd
 }
 
-func ensureRoots(releasesRoot, sharedRoot string) error {
-	for _, dir := range []string{releasesRoot, sharedRoot} {
+func ensureRoots(merged *config.MergedConfig) error {
+	for _, dir := range []string{merged.ReleasesRoot, merged.SharedRoot, filepath.Dir(merged.CurrentLink())} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return fmt.Errorf("creating directory %s: %w", dir, err)
 		}

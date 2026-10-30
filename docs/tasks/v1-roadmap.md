@@ -741,3 +741,21 @@ anywhere, defaulting to the old location so existing configs are unaffected.
 
 Deliverable: `paths.current: /app/current` produces the same on-disk layout as the
 GitLab `deploy-ssh` component, with `release list/activate/rollback` reading it.
+
+---
+
+## M35 — `--init` creates the `current` symlink's parent directory
+
+With `paths.current` (M34) the link can live in a directory that is neither
+`releases_root` nor `shared_root`, and nothing creates it: a first deploy only fails at
+the activation step, after extraction and linking already ran.
+
+- [x] `internal/cmd/deploy.go` — `ensureRoots` also checks the parent of
+  `CurrentLink()`: created with `--init`, otherwise exit 3 before any release work
+- [x] `internal/cmd/release/init.go` — `release init` creates it too
+- [x] Spec 02 / spec 03 — replace the "parent must exist" limitation note
+- [x] Integration tests: `release init` and `deploy --init` create the parent;
+  `deploy` without `--init` fails with exit 3 and creates no release directory
+
+Deliverable: a first deploy into a fresh layout with `paths.current` works with
+`--init` alone, and a missing parent fails fast instead of mid-deploy.

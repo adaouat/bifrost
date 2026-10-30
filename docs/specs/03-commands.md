@@ -87,7 +87,7 @@ bifrost deploy \
 | `--application` | `--app` | Yes | Target application key |
 | `--artifact` | | Yes | Path to artifact file (`.tar.gz`, `.zip`, etc.) |
 | `--release-name` | | No | Override auto-generated timestamp name (e.g. `v2.1.3`) |
-| `--init` | | No | Create `releases_root` and `shared_root` if they do not exist |
+| `--init` | | No | Create `releases_root`, `shared_root`, and the parent of the `current` symlink if they do not exist |
 | `--interactive` | | No | Pause for confirmation after each deploy step (human mode + TTY only) |
 | `--agent-binary` | | No | Path to a prebuilt agent binary; skips download in client mode (v1) |
 
@@ -99,7 +99,7 @@ local flow below is what the agent runs on each target server.
 **Deployment flow (local / per-server):**
 
 1. Load and validate config → exit 2 on error
-2. Verify `releases_root` and `shared_root` exist → create if `--init`, else exit 3
+2. Verify `releases_root`, `shared_root`, and the parent of the `current` symlink exist → create if `--init`, else exit 3
 3. Verify artifact file exists and is readable → exit 3
 4. Create release directory: `{releases_root}/{YYYYMMDD-HHMMSS}` (or `--release-name`)
 5. Run `pre_extract` hooks
@@ -262,6 +262,6 @@ bifrost release init --environment/--env <env> --application/--app <app>
 | `--environment` | `--env` | Yes | Target environment key |
 | `--application` | `--app` | Yes | Target application key |
 
-Creates `releases_root` and `shared_root` directories. Validates config. Does not deploy.
+Creates `releases_root`, `shared_root`, and the parent of the `current` symlink. Validates config. Does not deploy.
 Equivalent to `deploy --init` without the artifact. This command is local-only and takes
 no `--agent-binary` flag.

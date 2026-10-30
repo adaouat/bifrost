@@ -37,8 +37,8 @@ After merging, `paths.releases_root` and `paths.shared_root` are required. If ei
 is missing the command fails with exit code 2 and a specific error message.
 
 `paths.current` is optional. When set, it must not equal `releases_root` and must not be
-`shared_root` or a path inside it (exit code 2). Its parent directory must exist at deploy
-time; `--init` only creates `releases_root` and `shared_root`.
+`shared_root` or a path inside it (exit code 2). Its parent directory is checked alongside
+the roots before any release work, and created by `deploy --init` and `release init`.
 
 ## Full schema
 
