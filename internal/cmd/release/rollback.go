@@ -38,7 +38,7 @@ func newRollbackCmd(version string) *cobra.Command {
 				return runClientReleaseRollback(cmd, version, merged, cfg, env, app, agentBinary)
 			}
 
-			releases, active, err := listReleases(merged.ReleasesRoot)
+			releases, active, err := listReleases(merged.ReleasesRoot, merged.CurrentLink())
 			if err != nil {
 				return err
 			}
@@ -51,7 +51,7 @@ func newRollbackCmd(version string) *cobra.Command {
 			modeFlag, _ := cmd.Root().PersistentFlags().GetString("output")
 			mode := forgeui.ParseMode(modeFlag)
 
-			currentLink := filepath.Join(merged.ReleasesRoot, "current")
+			currentLink := merged.CurrentLink()
 
 			if dryRun, _ := cmd.Root().PersistentFlags().GetBool("dry-run"); dryRun {
 				out := cmd.OutOrStdout()
@@ -92,7 +92,7 @@ func newRollbackCmd(version string) *cobra.Command {
 				return fmt.Errorf("pre_activate hooks: %w", err)
 			}
 
-			if err := atomic.SetCurrent(merged.ReleasesRoot, releaseDir); err != nil {
+			if err := atomic.SetCurrent(currentLink, releaseDir); err != nil {
 				return fmt.Errorf("updating current symlink: %w", err)
 			}
 

@@ -450,3 +450,43 @@ func TestMergeFlat_HooksSortedByPriority(t *testing.T) {
 		t.Errorf("second hook: got %q, want %q", got, "reload nginx")
 	}
 }
+
+func TestMerge_CurrentOverride(t *testing.T) {
+	cfg := base()
+	cfg.Paths.Current = "/global/current"
+	cfg.Environments["prod"] = config.Environment{
+		Paths: config.Paths{Current: "/env/current"},
+		Applications: map[string]config.Application{
+			"web": {Paths: config.Paths{Current: "/app/current"}},
+		},
+	}
+
+	m, err := config.Merge(cfg, "prod", "web")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if m.Current != "/app/current" {
+		t.Errorf("current: got %q, want /app/current", m.Current)
+	}
+}
+
+func TestMergedConfig_CurrentLink_DefaultsUnderReleasesRoot(t *testing.T) {
+	m := &config.MergedConfig{ReleasesRoot: "/var/www/releases"}
+	if got := m.CurrentLink(); got != "/var/www/releases/current" {
+		t.Errorf("CurrentLink: got %q, want /var/www/releases/current", got)
+	}
+}
+
+func TestMergedConfig_CurrentLink_Explicit(t *testing.T) {
+	m := &config.MergedConfig{ReleasesRoot: "/app/releases", Current: "/app/current"}
+	if got := m.CurrentLink(); got != "/app/current" {
+		t.Errorf("CurrentLink: got %q, want /app/current", got)
+	}
+}
+
+func TestMergeFlat_Current(t *testing.T) {
+	cfg := &config.Config{Paths: config.Paths{ReleasesRoot: "/app/releases", Current: "/app/current"}}
+	if got := config.MergeFlat(cfg).Current; got != "/app/current" {
+		t.Errorf("current: got %q, want /app/current", got)
+	}
+}

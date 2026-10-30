@@ -11,7 +11,7 @@ import (
 )
 
 func TestListReleases_MissingReleasesRoot_ExitCode3(t *testing.T) {
-	_, _, err := listReleases("/nonexistent/releases/root")
+	_, _, err := listReleases("/nonexistent/releases/root", "/nonexistent/releases/root/current")
 	require.Error(t, err)
 
 	var exitErr *cmderr.ExitError

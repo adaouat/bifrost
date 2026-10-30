@@ -36,6 +36,10 @@ Global (root of YAML) < Environment < Application
 After merging, `paths.releases_root` and `paths.shared_root` are required. If either
 is missing the command fails with exit code 2 and a specific error message.
 
+`paths.current` is optional. When set, it must not equal `releases_root` and must not be
+`shared_root` or a path inside it (exit code 2). Its parent directory must exist at deploy
+time; `--init` only creates `releases_root` and `shared_root`.
+
 ## Full schema
 
 ```yaml
@@ -61,6 +65,8 @@ servers:
 paths:
   releases_root: /var/www/releases  # REQUIRED after merge
   shared_root: /var/www/shared      # REQUIRED after merge
+  current: /var/www/current         # Optional. Path of the `current` symlink.
+                                    # Default: {releases_root}/current
   shared:
     directories: []                 # Relative paths symlinked into each release
     files: []                       # Relative paths symlinked into each release

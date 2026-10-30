@@ -108,7 +108,7 @@ func newDeployCmd(version string) *cobra.Command {
 func deployDryRun(cmd *cobra.Command, merged *config.MergedConfig, artifact, releaseName string) error {
 	releaseDir := atomic.PlanReleaseName(merged.ReleasesRoot, releaseName)
 	relBase := filepath.Base(releaseDir)
-	currentLink := filepath.Join(merged.ReleasesRoot, "current")
+	currentLink := merged.CurrentLink()
 	out := cmd.OutOrStdout()
 
 	hookLine := func(lifecycle string, h config.HookEntry) {

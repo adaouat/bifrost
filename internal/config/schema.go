@@ -32,6 +32,7 @@ type SharedPaths struct {
 type Paths struct {
 	ReleasesRoot string      `yaml:"releases_root" json:"releases_root,omitempty"`
 	SharedRoot   string      `yaml:"shared_root"   json:"shared_root,omitempty"`
+	Current      string      `yaml:"current"       json:"current,omitempty"`
 	Shared       SharedPaths `yaml:"shared"        json:"shared,omitempty"`
 }
 

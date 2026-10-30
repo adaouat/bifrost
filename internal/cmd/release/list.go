@@ -43,7 +43,7 @@ func newListCmd(version string) *cobra.Command {
 				return runClientReleaseList(cmd, version, merged, cfg, env, app, agentBinary)
 			}
 
-			releases, active, err := listReleases(merged.ReleasesRoot)
+			releases, active, err := listReleases(merged.ReleasesRoot, merged.CurrentLink())
 			if err != nil {
 				return err
 			}
@@ -80,7 +80,7 @@ func newListCmd(version string) *cobra.Command {
 // modification time — --release-name accepts arbitrary values, so a
 // lexicographic sort would not reliably reflect creation order) and the name
 // of the currently active release (empty if no current symlink exists).
-func listReleases(releasesRoot string) (releases []string, active string, err error) {
+func listReleases(releasesRoot, currentLink string) (releases []string, active string, err error) {
 	entries, err := os.ReadDir(releasesRoot)
 	if err != nil {
 		return nil, "", cmderr.Wrap(cmderr.Runtime, fmt.Errorf("reading releases dir: %w", err))
@@ -109,7 +109,6 @@ func listReleases(releasesRoot string) (releases []string, active string, err er
 		releases[i] = d.name
 	}
 
-	currentLink := filepath.Join(releasesRoot, "current")
 	if target, err := os.Readlink(currentLink); err == nil {
 		active = filepath.Base(target)
 	}

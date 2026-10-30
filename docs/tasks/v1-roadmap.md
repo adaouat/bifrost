@@ -714,3 +714,30 @@ milestone (matching the M20 pattern).
 
 Deliverable: none of these change observable behavior — same output, same ordering,
 same errors — only less redundant work per deploy.
+
+---
+
+## M34 — Configurable `current` symlink path
+
+The `current` symlink is hardcoded to `{releases_root}/current`. Servers migrated from
+layouts where it sits next to the releases directory (e.g. `/app/current` beside
+`/app/releases/` and `/app/shared/`) would need every vhost, pool, and unit that
+references `/app/current` rewritten. An optional `paths.current` lets the link live
+anywhere, defaulting to the old location so existing configs are unaffected.
+
+- [x] `internal/config/schema.go`, `merge.go`, `flatgen.go` — `paths.current` (scalar,
+  global < env < app), `MergedConfig.CurrentLink()` resolving the default, carried into
+  the agent's flat config
+- [x] `internal/config/merge.go` — `Validate` rejects a `current` equal to
+  `releases_root`, or equal to / inside `shared_root`
+- [x] `internal/strategy/atomic/release.go` — `SetCurrent` and `Purge` take the link
+  path instead of deriving it from `releases_root`
+- [x] `internal/strategy/atomic/deployer.go`, `internal/cmd/deploy.go`,
+  `internal/cmd/release/{list,activate,rollback}.go` — use `CurrentLink()` for the
+  switch, active-release detection, dry-run output, and `{{ .Directories.Current }}`
+- [x] `bifrost.schema.json`, `config init` template, spec 02 — document `paths.current`
+- [x] Unit tests for merge/validate/flatgen/atomic; integration test deploying and
+  rolling back with `current` outside `releases_root`
+
+Deliverable: `paths.current: /app/current` produces the same on-disk layout as the
+GitLab `deploy-ssh` component, with `release list/activate/rollback` reading it.

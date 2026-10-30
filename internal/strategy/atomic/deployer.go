@@ -177,7 +177,7 @@ func (d *Deployer) Deploy(ctx context.Context, opts DeployOptions) error {
 		Variables: merged.Variables,
 		Directories: hooks.Directories{
 			Working:  releaseDir,
-			Current:  filepath.Join(merged.ReleasesRoot, "current"),
+			Current:  merged.CurrentLink(),
 			Releases: merged.ReleasesRoot,
 			Shared:   merged.SharedRoot,
 		},
@@ -332,7 +332,7 @@ func (d *Deployer) Deploy(ctx context.Context, opts DeployOptions) error {
 	}
 
 	if err := runStep("current_symlink", func() (map[string]any, error) {
-		err := SetCurrent(merged.ReleasesRoot, releaseDir)
+		err := SetCurrent(merged.CurrentLink(), releaseDir)
 		return map[string]any{"path": releaseDir}, err
 	}); err != nil {
 		return fmt.Errorf("updating current symlink: %w", err)
@@ -365,7 +365,7 @@ func (d *Deployer) Deploy(ctx context.Context, opts DeployOptions) error {
 			if purgePlanErr != nil {
 				// The plan is unreliable; fall back to Purge's own fresh scan
 				// rather than purging nothing.
-				return Purge(merged.ReleasesRoot, merged.Settings.ReleasesToKeep)
+				return Purge(merged.ReleasesRoot, merged.CurrentLink(), merged.Settings.ReleasesToKeep)
 			}
 			return PurgeNames(merged.ReleasesRoot, purgePlan)
 		}

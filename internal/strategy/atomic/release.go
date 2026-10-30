@@ -31,10 +31,10 @@ func CreateReleaseDir(releasesRoot, name string) (string, error) {
 	return dir, nil
 }
 
-// SetCurrent atomically updates {releasesRoot}/current to point at releaseDir.
+// SetCurrent atomically updates the currentLink symlink to point at releaseDir.
 // Uses a tmp symlink + rename to make the switch atomic.
-func SetCurrent(releasesRoot, releaseDir string) error {
-	current := filepath.Join(releasesRoot, "current")
+func SetCurrent(currentLink, releaseDir string) error {
+	current := currentLink
 	tmp := current + ".tmp"
 
 	_ = os.Remove(tmp)
@@ -48,8 +48,8 @@ func SetCurrent(releasesRoot, releaseDir string) error {
 }
 
 // Purge removes old release directories under releasesRoot, keeping the keepN
-// most recent. The active release (target of the "current" symlink) is never removed.
-func Purge(releasesRoot string, keepN int) error {
+// most recent. The active release (target of currentLink) is never removed.
+func Purge(releasesRoot, currentLink string, keepN int) error {
 	entries, err := os.ReadDir(releasesRoot)
 	if err != nil {
 		return fmt.Errorf("reading releases dir: %w", err)
@@ -57,7 +57,7 @@ func Purge(releasesRoot string, keepN int) error {
 
 	// Protect the active release regardless of its sort order.
 	var activeRelease string
-	if target, err := os.Readlink(filepath.Join(releasesRoot, "current")); err == nil {
+	if target, err := os.Readlink(currentLink); err == nil {
 		activeRelease = filepath.Base(target)
 	}
 

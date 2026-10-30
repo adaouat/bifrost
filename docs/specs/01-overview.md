@@ -39,7 +39,7 @@ previous release.
 **Release** — A directory named `YYYYMMDD-HHMMSS` (UTC) containing the extracted artifact.
 Its name is lexicographically sortable, making "most recent" trivial to compute.
 
-**current** — A symlink at `{releases_root}/current` pointing to the absolute path of the active release directory. Switching releases = updating this symlink (atomically, via a temp symlink + rename).
+**current** — A symlink at `{releases_root}/current` (or `paths.current` when set) pointing to the absolute path of the active release directory. Switching releases = updating this symlink (atomically, via a temp symlink + rename).
 
 **Shared resource** — A file or directory that must persist across releases (logs, secrets,
 uploaded files). Stored in `{shared_root}` and symlinked into each release at deploy time.

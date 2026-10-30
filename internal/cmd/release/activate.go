@@ -48,7 +48,7 @@ func newActivateCmd(version string) *cobra.Command {
 				if !mode.IsHuman() || !tui.IsTTY() {
 					return fmt.Errorf("--release is required in non-interactive mode")
 				}
-				selected, err := selectRelease(merged.ReleasesRoot)
+				selected, err := selectRelease(merged.ReleasesRoot, merged.CurrentLink())
 				if err != nil {
 					return err
 				}
@@ -58,7 +58,7 @@ func newActivateCmd(version string) *cobra.Command {
 			dryRun, _ := cmd.Root().PersistentFlags().GetBool("dry-run")
 			if dryRun {
 				out := cmd.OutOrStdout()
-				currentLink := filepath.Join(merged.ReleasesRoot, "current")
+				currentLink := merged.CurrentLink()
 				_, _ = fmt.Fprintln(out, "DRY RUN — no changes will be made")
 				_, _ = fmt.Fprintln(out)
 				_, _ = fmt.Fprintf(out, "  Would update   %s  →  %s\n", currentLink, releaseName)
@@ -70,7 +70,7 @@ func newActivateCmd(version string) *cobra.Command {
 				return &cmderr.ExitError{Code: cmderr.Runtime, Message: fmt.Sprintf("release not found: %s", releaseName)}
 			}
 
-			currentLink := filepath.Join(merged.ReleasesRoot, "current")
+			currentLink := merged.CurrentLink()
 			if target, err := os.Readlink(currentLink); err == nil && target == releaseDir {
 				if noConfirm || !tui.IsTTY() {
 					return &cmderr.ExitError{Code: cmderr.Runtime, Message: fmt.Sprintf("release %q is already current", releaseName)}
@@ -114,7 +114,7 @@ func newActivateCmd(version string) *cobra.Command {
 				return fmt.Errorf("pre_activate hooks: %w", err)
 			}
 
-			if err := atomic.SetCurrent(merged.ReleasesRoot, releaseDir); err != nil {
+			if err := atomic.SetCurrent(currentLink, releaseDir); err != nil {
 				return fmt.Errorf("updating current symlink: %w", err)
 			}
 
@@ -145,8 +145,8 @@ func releaseConfigPath(cmd *cobra.Command) string {
 
 // selectRelease shows a huh.Select prompt listing available releases. The current release
 // is annotated with "(current)" in the label. Returns the selected release name.
-func selectRelease(releasesRoot string) (string, error) {
-	releases, active, err := listReleases(releasesRoot)
+func selectRelease(releasesRoot, currentLink string) (string, error) {
+	releases, active, err := listReleases(releasesRoot, currentLink)
 	if err != nil {
 		return "", err
 	}

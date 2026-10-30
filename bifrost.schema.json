@@ -61,6 +61,7 @@
       "properties": {
         "releases_root": { "type": "string", "description": "Root directory for release directories. Required after merge." },
         "shared_root": { "type": "string", "description": "Root directory for shared resources. Required after merge." },
+        "current": { "type": "string", "description": "Path of the current symlink. Default: {releases_root}/current." },
         "shared": { "$ref": "#/definitions/sharedPaths" }
       }
     },

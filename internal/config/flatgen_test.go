@@ -292,3 +292,16 @@ func TestGenerateFlatConfig_HooksSortedAcrossLevels(t *testing.T) {
 		}
 	}
 }
+
+func TestGenerateFlatConfig_CurrentPrecedence(t *testing.T) {
+	cfg := flatgenLayered()
+	cfg.Paths.Current = "/global/current"
+	env := cfg.Environments["prod"]
+	env.Paths.Current = "/env/current"
+	cfg.Environments["prod"] = env
+
+	flat := flatten(t, cfg)
+	if flat.Paths.Current != "/env/current" {
+		t.Errorf("current: got %q, want /env/current (env overrides global)", flat.Paths.Current)
+	}
+}

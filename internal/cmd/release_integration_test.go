@@ -460,3 +460,69 @@ func TestReleaseActivateCmd_SwitchesCurrent(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "/var/releases/r1", res.Output, "current should point to r1 after activate")
 }
+
+// TestRelease_CustomCurrentPath proves paths.current places the link beside
+// releases_root (the GitLab deploy-ssh layout) and that release list and
+// rollback read it from there.
+func TestRelease_CustomCurrentPath(t *testing.T) {
+	ctx := context.Background()
+	c := testutil.NewContainer(ctx, t, bifrostBin)
+
+	cfg, err := os.ReadFile("../../testdata/bifrost-current-path-int-test.yml")
+	require.NoError(t, err)
+	require.NoError(t, c.CopyFile(ctx, cfg, "/tmp/bifrost.yml", 0o644))
+
+	artifact, err := os.ReadFile("../../testdata/release.tar.gz")
+	require.NoError(t, err)
+	require.NoError(t, c.CopyFile(ctx, artifact, "/tmp/release.tar.gz", 0o644))
+
+	for _, name := range []string{"r1", "r2"} {
+		result, err := c.RunBifrost(ctx,
+			"deploy",
+			"--config", "/tmp/bifrost.yml",
+			"--env", "test",
+			"--app", "app",
+			"--artifact", "/tmp/release.tar.gz",
+			"--release-name", name,
+			"--init",
+		)
+		require.NoError(t, err)
+		require.Equal(t, 0, result.ExitCode, "deploy %s:\n%s", name, result.Output)
+	}
+
+	link, err := c.Exec(ctx, []string{"readlink", "/var/www/app/current"})
+	require.NoError(t, err)
+	assert.Equal(t, "/var/www/app/releases/r2", strings.TrimSpace(link.Output))
+
+	stale, err := c.Exec(ctx, []string{"test", "-e", "/var/www/app/releases/current"})
+	require.NoError(t, err)
+	assert.NotEqual(t, 0, stale.ExitCode, "no current link may be created under releases_root")
+
+	result, err := c.RunBifrost(ctx,
+		"release", "list",
+		"--output", "json",
+		"--config", "/tmp/bifrost.yml",
+		"--env", "test",
+		"--app", "app",
+	)
+	require.NoError(t, err)
+	require.Equal(t, 0, result.ExitCode, "release list:\n%s", result.Output)
+	var releases []map[string]any
+	require.NoError(t, json.Unmarshal([]byte(result.Output), &releases))
+	require.Len(t, releases, 2)
+	assert.Equal(t, "r2", releases[0]["name"])
+	assert.Equal(t, true, releases[0]["active"])
+
+	result, err = c.RunBifrost(ctx,
+		"release", "rollback",
+		"--config", "/tmp/bifrost.yml",
+		"--env", "test",
+		"--app", "app",
+	)
+	require.NoError(t, err)
+	require.Equal(t, 0, result.ExitCode, "rollback:\n%s", result.Output)
+
+	link, err = c.Exec(ctx, []string{"readlink", "/var/www/app/current"})
+	require.NoError(t, err)
+	assert.Equal(t, "/var/www/app/releases/r1", strings.TrimSpace(link.Output))
+}

@@ -108,3 +108,35 @@ func TestValidateHookCmds_AllowsNonEmpty(t *testing.T) {
 		t.Errorf("expected no errors, got: %v", errs)
 	}
 }
+
+func TestValidate_CurrentOutsideReleasesRoot_OK(t *testing.T) {
+	m := &config.MergedConfig{
+		ReleasesRoot: "/app/releases",
+		SharedRoot:   "/app/shared",
+		Current:      "/app/current",
+	}
+	if errs := config.Validate(m); len(errs) != 0 {
+		t.Errorf("expected no errors, got: %v", errs)
+	}
+}
+
+func TestValidate_CurrentConflicts(t *testing.T) {
+	cases := map[string]string{
+		"equals releases_root": "/app/releases",
+		"equals shared_root":   "/app/shared",
+		"inside shared_root":   "/app/shared/current",
+	}
+	for name, current := range cases {
+		t.Run(name, func(t *testing.T) {
+			m := &config.MergedConfig{
+				ReleasesRoot: "/app/releases",
+				SharedRoot:   "/app/shared",
+				Current:      current,
+			}
+			errs := config.Validate(m)
+			if len(errs) != 1 || errs[0].Path != "paths.current" {
+				t.Errorf("expected one paths.current error, got: %v", errs)
+			}
+		})
+	}
+}

@@ -46,7 +46,7 @@ func TestPurge_OrdersByModTimeNotName(t *testing.T) {
 	require.NoError(t, os.Symlink(filepath.Join(root, "v2.11.0"), filepath.Join(root, "current")))
 
 	// keepN=2: one slot for the active release, one for the newest old one.
-	require.NoError(t, Purge(root, 2))
+	require.NoError(t, Purge(root, filepath.Join(root, "current"), 2))
 
 	_, err := os.Stat(filepath.Join(root, "v2.9.0"))
 	assert.True(t, os.IsNotExist(err), "the oldest release (by creation time) must be purged, not the lexicographically-first name")
@@ -99,4 +99,45 @@ func TestPurgePlan_OrdersByModTimeNotName(t *testing.T) {
 	candidates, err := PurgePlan(root, "v2.11.0", 2)
 	require.NoError(t, err)
 	assert.Equal(t, []string{"v2.9.0"}, candidates, "the oldest existing release must be the purge candidate, not the lexicographically-first name")
+}
+
+// TestSetCurrent_LinkOutsideReleasesRoot proves the link is created at the
+// given path, e.g. /app/current beside /app/releases.
+func TestSetCurrent_LinkOutsideReleasesRoot(t *testing.T) {
+	base := t.TempDir()
+	releaseDir := filepath.Join(base, "releases", "r1")
+	require.NoError(t, os.MkdirAll(releaseDir, 0o755))
+	link := filepath.Join(base, "current")
+
+	require.NoError(t, SetCurrent(link, releaseDir))
+
+	target, err := os.Readlink(link)
+	require.NoError(t, err)
+	assert.Equal(t, releaseDir, target)
+	_, err = os.Lstat(filepath.Join(base, "releases", "current"))
+	assert.True(t, os.IsNotExist(err), "no link may be created under releases_root")
+}
+
+// TestPurge_ProtectsActiveReleaseViaCustomLink proves the active release is
+// read from the configured link, not from {releases_root}/current.
+func TestPurge_ProtectsActiveReleaseViaCustomLink(t *testing.T) {
+	base := t.TempDir()
+	root := filepath.Join(base, "releases")
+	seedReleaseDirs(t, root, []struct {
+		name string
+		age  time.Duration
+	}{
+		{"r1", 3 * time.Hour}, // oldest — active
+		{"r2", 2 * time.Hour},
+		{"r3", 1 * time.Hour},
+	})
+	link := filepath.Join(base, "current")
+	require.NoError(t, os.Symlink(filepath.Join(root, "r1"), link))
+
+	require.NoError(t, Purge(root, link, 2))
+
+	_, err := os.Stat(filepath.Join(root, "r1"))
+	assert.NoError(t, err, "the active release must survive even though it is the oldest")
+	_, err = os.Stat(filepath.Join(root, "r2"))
+	assert.True(t, os.IsNotExist(err), "r2 must be purged")
 }

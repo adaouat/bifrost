@@ -109,7 +109,7 @@ local flow below is what the agent runs on each target server.
 9. Link shared directories and files (see spec 04)
 10. Run `post_link` hooks
 11. Run `pre_activate` hooks
-12. Update `{releases_root}/current` symlink → new release directory
+12. Update the `current` symlink (`paths.current`, default `{releases_root}/current`) → new release directory
 13. Run `post_activate` hooks
 14. Run `pre_purge` hooks
 15. Purge old releases, keeping `settings.releases_to_keep` most recent

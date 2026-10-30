@@ -21,6 +21,7 @@ strategy: atomic # v0 valid values: atomic
 paths:
   releases_root: /var/www/releases # REQUIRED after merge
   shared_root: /var/www/shared # REQUIRED after merge
+  # current: /var/www/current # Optional. Path of the current symlink (default: {releases_root}/current)
   shared:
     directories: [] # Relative paths symlinked into each release
     files: [] # Relative paths symlinked into each release

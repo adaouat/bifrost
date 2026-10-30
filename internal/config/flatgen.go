@@ -20,6 +20,7 @@ func GenerateFlatConfig(cfg *Config, envName, appName string, w io.Writer) error
 		Paths: Paths{
 			ReleasesRoot: merged.ReleasesRoot,
 			SharedRoot:   merged.SharedRoot,
+			Current:      merged.Current,
 			Shared: SharedPaths{
 				Directories: merged.SharedDirs,
 				Files:       merged.SharedFiles,
