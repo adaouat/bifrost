@@ -34,20 +34,20 @@ jobs:
       # this job, so this file stays the Sigstore signer of the packslip and attestations.
       - name: Release setup
         id: setup
-        uses: adaouat/forge/.github/actions/release-setup@d296956b0548d8da36419772b3efe18afdc8c513 # v0.20.1
+        uses: adaouat/forge/.github/actions/release-setup@c9b1bf532f19b3c5edadad07e28944ecebb81f90 # v0.20.2
         with:
           gpg-private-key: ${{ secrets.RELEASE_GPG_PRIVATE_KEY }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           version: ${{ inputs.version }}
 
       - name: Release build
-        uses: adaouat/forge/.github/actions/release-build@d296956b0548d8da36419772b3efe18afdc8c513 # v0.20.1
+        uses: adaouat/forge/.github/actions/release-build@c9b1bf532f19b3c5edadad07e28944ecebb81f90 # v0.20.2
         with:
           app: bifrost
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Release publish
-        uses: adaouat/forge/.github/actions/release-publish@d296956b0548d8da36419772b3efe18afdc8c513 # v0.20.1
+        uses: adaouat/forge/.github/actions/release-publish@c9b1bf532f19b3c5edadad07e28944ecebb81f90 # v0.20.2
         with:
           app: bifrost
           github-token: ${{ secrets.GITHUB_TOKEN }}
