@@ -234,6 +234,14 @@ checking config files separately.
 
 - [x] Show a spinner "Purging N old releases..." while `atomic.Purge` runs (human mode only, only when N > 0)
 
+## M11 — Signed and notarized macOS binaries (forge M26, [forge ADR-0019](https://github.com/adaouat/forge/blob/main/docs/adr/0019-release-build-signs-and-notarizes-macos.md))
+
+- [ ] Developer ID-sign and notarize the darwin binaries: forge v0.20.4; the five `MACOS_*`
+  organization secrets passed to `release-build`; `notarize.macos` in `.goreleaser.yml`; the
+  cask quarantine hook and the README `xattr` workaround dropped. **Done when** the next
+  release logs `notarized` for both darwin binaries and a browser-downloaded binary reports
+  `source=Notarized Developer ID` under `spctl --assess --type execute -vv`.
+
 ---
 
 ## Bugs fixed vs v1

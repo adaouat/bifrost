@@ -43,10 +43,10 @@ chmod +x bifrost
 ./bifrost --version
 ```
 
-> **macOS / Gatekeeper:** if the binary is blocked after download, clear the quarantine flag:
-> ```bash
-> xattr -d com.apple.quarantine bifrost
-> ```
+> **macOS / Gatekeeper:** the macOS binaries are signed with a Developer ID certificate and
+> notarized by Apple, so Gatekeeper lets them run. On the first run of a browser download,
+> macOS checks the notarization online. Check a download with
+> `spctl --assess --type execute -vv bifrost` (expect `source=Notarized Developer ID`).
 
 bifrost prints a one-line upgrade hint when a newer release exists; re-run your install
 method (`mise upgrade bifrost`, `go install …@latest`, or the curl command) to upgrade.

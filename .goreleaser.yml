@@ -66,6 +66,26 @@ sboms:
       - "MISE_TRUSTED_CONFIG_PATHS={{ envOrDefault \"MISE_TRUSTED_CONFIG_PATHS\" \"\" }}"
       - "MISE_YES={{ envOrDefault \"MISE_YES\" \"\" }}"
 
+# Developer ID signing + notarization of the darwin binaries (forge ADR-0019), on any OS via
+# quill. Runs before archives, SBOMs and checksums, so every artifact covers the signed file.
+# The secrets reach goreleaser through release-build's macos-* inputs; without them (local
+# --snapshot, the goreleaser check in CI) the block is disabled.
+notarize:
+  macos:
+    - enabled: '{{ ne (envOrDefault "MACOS_SIGN_P12" "") "" }}'
+      ids: [bifrost]
+      sign:
+        certificate: "{{ .Env.MACOS_SIGN_P12 }}"
+        password: "{{ .Env.MACOS_SIGN_PASSWORD }}"
+      notarize:
+        issuer_id: "{{ .Env.MACOS_NOTARY_ISSUER_ID }}"
+        key_id: "{{ .Env.MACOS_NOTARY_KEY_ID }}"
+        key: "{{ .Env.MACOS_NOTARY_KEY }}"
+        # wait fails the build on a rejection. A timeout only logs, so release-build fails the
+        # release itself unless every darwin binary logged "notarized" (forge ADR-0019).
+        wait: true
+        timeout: 10m
+
 # Build-only: `heraut release --set-version` creates the GitHub Release (heraut ADR-0018).
 release:
   disable: true
@@ -74,7 +94,7 @@ release:
 # pushes it to the tap after `heraut release` uploads the assets. release.disable means
 # goreleaser can't derive the download URL, hence url.template. completions/manpages are
 # static file references resolved by brew — unlike generate_completions_from_executable,
-# they never run the unsigned binary, which hangs under Gatekeeper.
+# they never run the binary at install time, which hung under Gatekeeper before signing.
 homebrew_casks:
   - repository:
       owner: adaouat
@@ -92,12 +112,3 @@ homebrew_casks:
       fish: completions/bifrost.fish
     manpages:
       - manpages/bifrost.1.gz
-    # Enabled for bifrost: the binaries aren't Developer ID-signed/notarized, so the first run
-    # of a cask install hangs under Gatekeeper. This strips com.apple.quarantine after
-    # install, which bypasses that macOS check — drop it once signing+notarization ships.
-    hooks:
-      post:
-        install_steps: |-
-          on_macos do
-            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/bifrost"]
-          end
