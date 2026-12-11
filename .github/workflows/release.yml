@@ -34,14 +34,14 @@ jobs:
       # this job, so this file stays the Sigstore signer of the packslip and attestations.
       - name: Release setup
         id: setup
-        uses: adaouat/forge/.github/actions/release-setup@00b46eed23120db200360a431e26d102ae94ca74 # v0.20.4
+        uses: adaouat/forge/.github/actions/release-setup@50cb4eab52ac166772e3d245a181d61a46c63c39 # v0.20.5
         with:
           gpg-private-key: ${{ secrets.RELEASE_GPG_PRIVATE_KEY }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           version: ${{ inputs.version }}
 
       - name: Release build
-        uses: adaouat/forge/.github/actions/release-build@00b46eed23120db200360a431e26d102ae94ca74 # v0.20.4
+        uses: adaouat/forge/.github/actions/release-build@50cb4eab52ac166772e3d245a181d61a46c63c39 # v0.20.5
         with:
           app: bifrost
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -53,7 +53,7 @@ jobs:
           macos-notary-key: ${{ secrets.MACOS_NOTARY_KEY }}
 
       - name: Release publish
-        uses: adaouat/forge/.github/actions/release-publish@00b46eed23120db200360a431e26d102ae94ca74 # v0.20.4
+        uses: adaouat/forge/.github/actions/release-publish@50cb4eab52ac166772e3d245a181d61a46c63c39 # v0.20.5
         with:
           app: bifrost
           github-token: ${{ secrets.GITHUB_TOKEN }}
